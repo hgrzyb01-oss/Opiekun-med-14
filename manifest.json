@@ -8,8 +8,7 @@
   "background_color": "#0f172a",
   "theme_color": "#0284c7",
   "orientation": "portrait-primary",
-  "icons": [
-    {
+  "icons": (zawiera oba wymagane rozmiary 192x192 i 512x512 wskazujące na istniejący plik PNG
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
