@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opiekun medyczny – Notatki, Fiszki i Ściągawka przed egzaminem</title>
+  <!-- Ładowanie Tailwind CSS z CDN zgodnie z wytycznymi -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Czcionka Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            medical: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+            },
+            navy: {
+              700: '#1d4ed8',
+              800: '#1e3a8a',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Czyste białe tło (#FFFFFF) i wysoki kontrast dla pełnej czytelności */
+    html, body {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Wspomaganie obrotu fiszki w trybie 3D */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+
+    .card-flip-inner {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .card-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Subtelne podświetlenie trafień w wyszukiwarce */
+    mark.search-hit {
+      background-color: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased min-h-screen flex flex-col">
+
+  <!-- Górny pasek nawigacji i szybkiego wyszukiwania -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 shrink-0 shadow-xs" aria-hidden="true">
+            <!-- Ikona krzyża medycznego / tarczy opieki -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+                Opiekun medyczny
+              </h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+                Kompendium i nauka
+              </span>
+            </div>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Streszczenie notatek, proces pielęgnowania, profilaktyka, plan opieki, komunikacja, BHP i fiszki
+            </p>
+          </div>
+        </div>
+
+        <!-- Pasek wyszukiwania -->
+        <div class="w-full md:w-80 lg:w-96">
+          <label for="globalSearchInput" class="sr-only">Szukaj pojęć i treści w notatkach oraz fiszkach</label>
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+              </svg>
+            </span>
+            <input
+              id="globalSearchInput"
+              type="search"
+              placeholder="Szukaj pojęć, np. odleżyny, FAKT, BHP..."
+              class="w-full pl-9 pr-16 py-2.5 text-sm bg-slate-50 text-slate-900 placeholder-slate-500 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 focus:bg-white transition"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              title="Wyczyść wyszukiwanie"
+              class="hidden absolute inset-y-0 right-2 my-1.5 px-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-200/80 hover:bg-slate-200 rounded-lg transition"
+            >
+              Wyczyść
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Przełączanie zakładek / widoków -->
+      <nav aria-label="Główne widoki aplikacji" class="mt-4 pt-2 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1">
+        <button
+          type="button"
+          data-tab-btn="notes"
+          class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition border cursor-pointer"
+        >
+          Notatki i streszczenie
+        </button>
+        <button
+          type="button"
+          data-tab-btn="flashcards"
+          class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition border cursor-pointer"
+        >
+          Fiszki interaktywne
+        </button>
+        <button
+          type="button"
+          data-tab-btn="cheatsheet"
+          class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition border cursor-pointer"
+        >
+          Ściągawka przed egzaminem
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Główna zawartość aplikacji -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Komunikat o stanie wyszukiwania (widoczny, gdy wpisano frazę) -->
+    <div id="searchBanner" class="hidden mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="text-sm text-slate-800">
+        Wyniki wyszukiwania dla frazy: <strong id="searchQueryLabel" class="text-teal-800"></strong>
+        <span id="searchCountsLabel" class="text-slate-600 ml-1"></span>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-semibold">
+        <button type="button" onclick="switchTab('notes')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer">
+          Notatki (<span id="matchNotesCount">0</span>)
+        </button>
+        <button type="button" onclick="switchTab('flashcards')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer">
+          Fiszki (<span id="matchCardsCount">0</span>)
+        </button>
+        <button type="button" onclick="switchTab('cheatsheet')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer">
+          Ściągawka (<span id="matchCheatCount">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== WIDOK 1: NOTATKI I STRESZCZENIE ==================== -->
+    <section id="view-notes" class="tab-view space-y-6">
+      <!-- Wprowadzenie i ogólny obraz -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-100/80 border border-teal-200 px-3 py-1 rounded-full">
+            Ogólny obraz materiału
+          </span>
+          <span class="text-xs font-medium text-slate-600">
+            Holistyczne podejście do pacjenta i bezpieczeństwo pracy
+          </span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-2">
+          Jak bezpiecznie i po ludzku opiekować się chorym, dbając o własną równowagę?
+        </h2>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4">
+          Materiały z notatnika tworzą spójny ciąg nauki zawodu opiekuna medycznego: od definicji opieki i podmiotowości pacjenta, przez 5-etapowy proces pielęgnowania i profilaktykę, adaptację seniora do szpitala oraz 7 problemów planu opieki, po odpowiedzialność zawodową, komunikację bez etykiet, radzenie sobie ze stresem i wypaleniem oraz zagadnienia BHP i ppoż. (pytania 1–40) wraz z zasadą małych codziennych systemów.
+        </p>
+
+        <!-- Filtry tematyczne sekcji -->
+        <div class="pt-3 border-t border-slate-200/80">
+          <div class="text-xs font-semibold text-slate-600 mb-2">Filtruj działy tematyczne:</div>
+          <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+        </div>
+      </div>
+
+      <!-- Kontener na sekcje notatek -->
+      <div id="notesSectionsContainer" class="space-y-5"></div>
+
+      <!-- Brak wyników w notatkach -->
+      <div id="notesEmptyState" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center">
+        <p class="text-base font-semibold text-slate-900 mb-1">Brak notatek pasujących do wyszukiwania</p>
+        <p class="text-sm text-slate-600 mb-4">Spróbuj wpisać inne hasło lub wyczyść filtr wyszukiwania.</p>
+        <button type="button" id="resetNotesFilterBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 cursor-pointer">
+          Pokaż wszystkie notatki
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== WIDOK 2: FISZKI INTERAKTYWNE ==================== -->
+    <section id="view-flashcards" class="tab-view hidden space-y-6">
+      <!-- Pasek postępu i sterowania fiszkami -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-800 bg-blue-100/80 border border-blue-200 px-3 py-1 rounded-full">
+              Tryb aktywnego przypominania
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-2">
+              Fiszki interaktywne z notatek
+            </h2>
+            <p class="text-sm text-slate-600">
+              Kliknij fiszkę lub użyj spacji, aby odwrócić kartę i ocenić opanowanie materiału.
+            </p>
+          </div>
+
+          <!-- Licznik postępu: opanowane X z Y -->
+          <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 sm:min-w-[210px] shadow-2xs">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Postęp</span>
+              <span id="flashcardProgressPct" class="text-sm font-extrabold text-teal-700">0%</span>
+            </div>
+            <div id="flashcardProgressText" class="text-base font-bold text-slate-900 mt-0.5">
+              Umiem 0 z 0
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-2">
+              <div id="flashcardProgressBar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtry kategorii fiszek i tryb „Tylko do powtórki” -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pt-3 border-t border-slate-200/80">
+          <div id="flashcardCategoryBar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="toggleReviewOnlyBtn"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition cursor-pointer"
+            >
+              Tylko do powtórki: WYŁ.
+            </button>
+            <button
+              type="button"
+              id="shuffleCardsBtn"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition cursor-pointer"
+            >
+              Tasuj karty
+            </button>
+            <button
+              type="button"
+              id="resetMasteryBtn"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+            >
+              Resetuj statusy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Obszar pojedynczej fiszki -->
+      <div id="flashcardStage" class="max-w-3xl mx-auto">
+        <div class="flex items-center justify-between text-xs sm:text-sm text-slate-600 mb-2.5 px-1">
+          <span id="cardIndexCounter" class="font-semibold text-slate-800">Karta 1 z 1</span>
+          <span id="cardStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            Nowa / nieoceniona
+          </span>
+        </div>
+
+        <!-- Karta 3D z możliwością obrotu -->
+        <div class="perspective-1000">
+          <div
+            id="flashcardInner"
+            role="button"
+            tabindex="0"
+            aria-label="Odwróć fiszkę, aby zobaczyć odpowiedź"
+            class="card-flip-inner relative min-h-[270px] sm:min-h-[300px] cursor-pointer select-none"
+          >
+            <!-- Przód karty -->
+            <div class="card-face bg-slate-50 hover:bg-slate-100/60 border-2 border-slate-200 rounded-3xl p-6 sm:p-8 min-h-[270px] sm:min-h-[300px] flex flex-col justify-between shadow-xs transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span id="cardFrontCategory" class="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">
+                  Kategoria
+                </span>
+                <span class="text-xs font-medium text-slate-500">Pytanie / Pojęcie</span>
+              </div>
+
+              <div class="my-auto py-6 text-center">
+                <p id="cardFrontText" class="text-lg sm:text-2xl font-bold text-slate-900 leading-snug"></p>
+              </div>
+
+              <div class="text-center text-xs font-semibold text-blue-800">
+                Dotknij kartę, aby zobaczyć odpowiedź
+              </div>
+            </div>
+
+            <!-- Tył karty -->
+            <div class="card-face card-face-back absolute inset-0 bg-white border-2 border-teal-600/40 rounded-3xl p-6 sm:p-8 min-h-[270px] sm:min-h-[300px] flex flex-col justify-between shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span id="cardBackCategory" class="text-xs font-bold uppercase tracking-wider text-blue-900 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+                  Odpowiedź
+                </span>
+                <span class="text-xs font-medium text-slate-500">Kliknij, aby wrócić do pytania</span>
+              </div>
+
+              <div class="my-auto py-4 overflow-y-auto max-h-48 sm:max-h-56">
+                <p id="cardBackText" class="text-sm sm:text-base text-slate-800 leading-relaxed"></p>
+              </div>
+
+              <div class="text-center text-xs font-semibold text-teal-800">
+                Oceń poniżej: „Umiem” lub „Powtórz”
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Przyciski oceny: „Umiem” oraz „Powtórz” -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+          <button
+            type="button"
+            id="markRepeatBtn"
+            class="py-3.5 px-5 rounded-2xl text-sm sm:text-base font-bold bg-amber-50 hover:bg-amber-100 text-amber-950 border-2 border-amber-300 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Powtórz</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-200/70 text-amber-950">Skrót: 1</span>
+          </button>
+
+          <button
+            type="button"
+            id="markKnownBtn"
+            class="py-3.5 px-5 rounded-2xl text-sm sm:text-base font-bold bg-teal-700 hover:bg-teal-800 text-white border-2 border-teal-700 transition flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+          >
+            <span>Umiem</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-teal-900/40 text-teal-50">Skrót: 2</span>
+          </button>
+        </div>
+
+        <!-- Nawigacja poprzednia / następna + obrót -->
+        <div class="flex items-center justify-between gap-2 mt-4">
+          <button
+            type="button"
+            id="prevCardBtn"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 transition cursor-pointer"
+          >
+            ← Poprzednia
+          </button>
+
+          <button
+            type="button"
+            id="flipCardBtn"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer"
+          >
+            Obróć kartę (Spacja)
+          </button>
+
+          <button
+            type="button"
+            id="nextCardBtn"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 transition cursor-pointer"
+          >
+            Następna →
+          </button>
+        </div>
+
+        <p class="text-center text-xs text-slate-500 mt-3">
+          Skróty klawiaturowe: <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700">Spacja</kbd> obrót ·
+          <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700">→</kbd> przełączanie ·
+          <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700">1</kbd> Powtórz ·
+          <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700">2</kbd> Umiem
+        </p>
+      </div>
+
+      <!-- Brak fiszek dla wybranego filtra -->
+      <div id="flashcardsEmptyState" class="hidden max-w-2xl mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center">
+        <p class="text-base font-bold text-slate-900 mb-1">Brak fiszek spełniających bieżące kryteria</p>
+        <p id="flashcardsEmptyDesc" class="text-sm text-slate-600 mb-4">
+          Wyłącz filtr „Tylko do powtórki” albo zmień kategorię lub wyszukiwanie.
+        </p>
+        <button type="button" id="showAllCardsBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 cursor-pointer">
+          Pokaż wszystkie fiszki
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== WIDOK 3: ŚCIĄGAWKA PRZED EGZAMINEM ==================== -->
+    <section id="view-cheatsheet" class="tab-view hidden space-y-6">
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-navy-800 bg-blue-100/80 border border-blue-200 px-3 py-1 rounded-full">
+            Ostatnia powtórka przed egzaminem
+          </span>
+          <span class="text-xs font-semibold text-teal-800">
+            Esencja najważniejszych zasad i schematów
+          </span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+          Ściągawka egzaminacyjna: pewniki, schematy i pułapki
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Krótki przegląd kluczowych pojęć, kolejności działań, schematów komunikacji i zasad BHP przed wejściem na egzamin lub odpowiedź ustną.
+        </p>
+      </div>
+
+      <!-- 1. Top pewników na egzamin -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span>
+          Najważniejsze pewniki do zapamiętania
+        </h3>
+        <div id="examEssentialsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- 2. Schematy do opowiedzenia własnymi słowami -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-700 inline-block"></span>
+          Schematy odpowiedzi i komunikacji
+        </h3>
+        <div id="examSchemasGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- 3. Czego unikać (częste błędy i pułapki) -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span>
+          Czego unikać w pracy i na egzaminie (pułapki)
+        </h3>
+        <ul id="examPitfallsList" class="space-y-2.5 text-sm text-slate-800"></ul>
+      </div>
+
+      <!-- 4. Szybki skrót BHP i ppoż. (pytania 1–40) -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-teal-700 inline-block"></span>
+          BHP i ppoż. (1–40) – szybkie zestawienie
+        </h3>
+        <div id="examBhpQuickGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Stopka -->
+  <footer class="border-t border-slate-200 bg-slate-50 py-5 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+      <span>Opiekun medyczny – jasne kompendium do powtórek i nauki.</span>
+      <span>Postęp fiszek zapisuje się lokalnie w przeglądarce.</span>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== DANE NOTATEK I STRESZCZENIA ====================
+    const NOTES_SECTIONS = [
+      {
+        id: 'streszczenie-podstawy',
+        category: 'Proces pielęgnowania i profilaktyka',
+        badge: 'Podstawy i streszczenie',
+        title: '1. Streszczenie: opieka, podmiotowość pacjenta, proces pielęgnowania i profilaktyka',
+        summary: 'Opieka to proces ciągły, celowy i dynamiczny. Pacjent jest podmiotem z własnymi odczuciami, godnością i intymnością, a proces pielęgnowania przebiega w 5 krokach.',
+        points: [
+          {
+            label: 'Opieka zdrowotna a społeczna',
+            text: 'Opieka ma charakter ciągły, celowy i dynamiczny (obejmuje m.in. pomaganie, pilnowanie i troszczenie się). Opieka zdrowotna realizowana jest m.in. w POZ, AOS, szpitalach, opiece długoterminowej i hospicjach, a opieka społeczna m.in. w MOPS i DPS.'
+          },
+          {
+            label: 'Podmiotowe traktowanie pacjenta',
+            text: 'Pacjent to osoba korzystająca ze świadczeń zdrowotnych lub chorująca – nie jest „przypadkiem”. Podmiotowość oznacza szacunek dla godności, intymności, wyborów oraz subiektywnej oceny własnego stanu (np. odczuwania bólu – ból jest taki, jak odczuwa go pacjent).'
+          },
+          {
+            label: '5 etapów procesu pielęgnowania (procedury opieki)',
+            text: '1. Ocena stanu pacjenta → 2. Rozpoznanie problemów i cel → 3. Planowanie → 4. Działanie → 5. Ocena wyników. Proces działa w pętli: jeśli efekt jest niewystarczający, wracamy do oceny i korygujemy plan.'
+          },
+          {
+            label: 'Trzy poziomy profilaktyki',
+            text: 'Pierwotna: zapobieganie chorobie zanim wystąpi (np. szczepienia, zdrowa dieta, aktywność). Wtórna: wczesne wykrywanie ukrytych zmian / choroby (badania przesiewowe – screening, np. cytologia, mammografia, kolonoskopia). Trzeciorzędowa: ograniczanie skutków choroby i powikłań (np. rehabilitacja po udarze, profilaktyka powikłań).'
+          },
+          {
+            label: 'Samoopieka a pomaganie i E-pacjent',
+            text: 'Samoopieka to samodzielne dbanie o zdrowie i codzienne czynności; opiekun wspiera tam, gdzie brakuje sił, ale zachęca do samodzielności w możliwym zakresie. E-pacjent aktywnie korzysta z internetu i technologii do dbania o zdrowie.'
+          }
+        ],
+        table: {
+          headers: ['Poziom / pojęcie', 'Sens w praktyce', 'Przykład z notatek'],
+          rows: [
+            ['Profilaktyka pierwotna', 'Zapobieganie przed wystąpieniem choroby', 'Szczepienia ochronne, zbilansowana dieta, ruch'],
+            ['Profilaktyka wtórna (screening)', 'Wczesne wykrywanie choroby u osób bez objawów', 'Badania przesiewowe: cytologia, mammografia, kolonoskopia'],
+            ['Profilaktyka trzeciorzędowa', 'Ograniczanie skutków choroby i zapobieganie powikłaniom', 'Rehabilitacja po udarze, ochrona przed odleżynami i upadkami']
+          ]
+        }
+      },
+      {
+        id: 'adaptacja-plan-opieki',
+        category: 'Plan opieki i adaptacja',
+        badge: 'Hospitalizacja i senior',
+        title: '2. Adaptacja do szpitala, syndrom poszpitalny i 7 problemów planu opieki',
+        summary: 'Pobyt w szpitalu obciąża fizycznie i psychicznie – szczególnie seniorów. Syndrom poszpitalny to osłabienie utrzymujące się do 7 tygodni po wypisie.',
+        points: [
+          {
+            label: 'Adaptacja do warunków szpitalnych i jej cel',
+            text: 'Adaptacja to przystosowanie się pacjenta do nowego otoczenia, regulaminu, rytmu dnia i ograniczonej samodzielności. Obejmuje m.in. zapoznanie z oddziałem, salą i personelem, wyjaśnienie zasad i planu dnia (posiłki, badania, zabiegi), zapewnienie poczucia bezpieczeństwa, życzliwość, kontakt z rodziną i zachęcanie do współpracy. Cel: zmniejszyć stres i lęk, dać poczucie bezpieczeństwa, ułatwić współpracę i stworzyć warunki sprzyjające leczeniu.'
+          },
+          {
+            label: 'Syndrom poszpitalny i 5 czynników hospitalizacji',
+            text: 'Syndrom poszpitalny to nabyta słabość po pobycie w szpitalu (do 7 tygodni po wypisie), zwiększająca ryzyko ponownej hospitalizacji. Podczas hospitalizacji na pacjenta oddziałują m.in.: choroba podstawowa, ograniczenie ruchu, niedożywienie (w chorobie rośnie zapotrzebowanie na białko i energię; ważna obserwacja ilości zjadanych posiłków i płynów, dieta wg zaleceń, ćwiczenia izometryczne – napinanie mięśni bez ruchu w stawie – wg zaleceń lekarza/fizjoterapeuty), zaburzenia snu i stres.'
+          },
+          {
+            label: 'Trudności adaptacyjne seniora i dezorientacja',
+            text: 'U osób starszych mogą występować m.in. lęk, osamotnienie, poczucie zależności, utrata prywatności, trudności ze snem i komunikacją (słuch, wzrok, pamięć) oraz ryzyko dezorientacji/majaczenia (np. przy stresie, braku snu, infekcji, odwodnieniu, zmianie otoczenia). Opiekun przedstawia się, pomaga zorientować się w miejscu i czasie, pokazuje dzwonek i toaletę oraz zgłasza zmianę stanu.'
+          },
+          {
+            label: 'Rola i granice opiekuna przy adaptacji',
+            text: 'Opiekun wita, przedstawia się, wysłuchuje obaw, wyjaśnia zasady oddziału, pomaga w czynnościach codziennych, dba o intymność i godność (np. parawan) oraz zgłasza obserwacje pielęgniarce. Nie informuje samodzielnie o szczegółach leczenia czy diagnozach medycznych, jeśli wykracza to poza kompetencje.'
+          }
+        ],
+        table: {
+          headers: ['Problem w planie opieki nad seniorem', 'Kluczowe działania opiekuna', 'Oczekiwany efekt / granica'],
+          rows: [
+            ['1. Lęk i niepokój', 'Przedstawienie się, życzliwość, wysłuchanie, pokazanie dzwonka/toalety, kontakt z rodziną', 'Pacjent spokojniejszy, czuje się bezpieczniej'],
+            ['2. Ograniczona samodzielność w higienie', 'Pomoc w toalecie, higienie jamy ustnej, zmianie bielizny/pościeli, intymność, zachęta do samodzielności', 'Higiena zapewniona, skóra bez uszkodzeń'],
+            ['3. Ryzyko odleżyn', 'Ocena skóry, zmiana pozycji, odciążanie miejsc ucisku, czysta i sucha skóra, materac p/odleżynowy (gdy wskazany), żywienie i nawodnienie', 'Brak nowych odleżyn; zmiany zgłaszane pielęgniarce'],
+            ['4. Trudności w jedzeniu i piciu', 'Przygotowanie do posiłku, wygodna pozycja, pomoc w jedzeniu, kontrola płynów/posiłków, obserwacja połykania', 'Odpowiednia ilość pokarmów/płynów; brak samodzielnej zmiany diety'],
+            ['5. Ograniczona ruchliwość i ryzyko upadku', 'Pomoc przy zmianie pozycji, wysokość łóżka, dzwonek w zasięgu, brak przeszkód, balkonik/wózek i ruch wg zaleceń', 'Brak upadków i urazów; zakres ruchu ustala lekarz/fizjoterapeuta'],
+            ['6. Osamotnienie i trudności w kontakcie', 'Rozmowy, empatia, poświęcanie czasu, kontakt z rodziną, udział w życiu oddziału', 'Chętniejszy kontakt, mniejsze poczucie osamotnienia'],
+            ['7. Deficyt wiedzy o zasadach oddziału', 'Wyjaśnienie planu dnia, godzin posiłków/badań, dzwonka i znaczenia zaleceń; sprawdzenie zrozumienia', 'Znajomość zasad; kwestie medyczne kierowane do uprawnionych osób']
+          ]
+        }
+      },
+      {
+        id: 'odpowiedzialnosc-komunikacja',
+        category: 'Odpowiedzialność i komunikacja',
+        badge: 'Kompetencje i raportowanie',
+        title: '3. Odpowiedzialność, priorytety pod presją czasu i komunikacja bez etykiet',
+        summary: 'Bezpieczeństwo pacjenta jest ważniejsze od pośpiechu. Liczą się fakty zamiast etykiet, jasne przekazanie informacji oraz działanie w granicach kompetencji.',
+        points: [
+          {
+            label: 'Trzy rodzaje odpowiedzialności opiekuna',
+            text: '1. Za działanie – co robię i czy mieszczę się w swojej roli oraz procedurach placówki. 2. Za zaniechanie – czego nie zauważyłem, nie zgłosiłem lub nie sprawdziłem (brak reakcji na widoczne ryzyko też jest decyzją). 3. Za informację – co i jak przekazuję zespołowi, aby utrzymać ciągłość opieki.'
+          },
+          {
+            label: 'Pilne czy ważne – mapa decyzji',
+            text: 'Pilne i ważne: reaguję teraz lub zgłaszam natychmiast (największe ryzyko). Ważne, ale nie pilne: planuję, przekazuję i pilnuję terminu. Pilne, ale nie moje: przekierowuję do właściwej osoby, nie przejmuję cudzej roli (nie myl „nie moje teraz” z „nie moja sprawa w ogóle”). Niepilne i mniej ważne: odkładam świadomie, nie gubię.'
+          },
+          {
+            label: 'Kiedy łamiemy normę lub procedurę i kiedy zgłaszać dalej',
+            text: 'Procedura chroni pacjenta, opiekuna i zespół. Naruszenia zaczynają się od skrótu („tylko dziś”), rutyny, milczenia, oceny zamiast faktu, pośpiechu lub wejścia w cudzą rolę. Zgłaszamy dalej przy zmianie stanu pacjenta, ryzyku, niejasności, potrzebie procedury, presji/odmowie pacjenta lub rodziny oraz opóźnieniu/przełożeniu zadania.'
+          },
+          {
+            label: 'Komunikacja i rozmowa ze zdenerwowaną rodziną',
+            text: 'Wobec zdenerwowanej rodziny: zauważ własne napięcie, zachowaj spokój, uznaj emocję bez przyznawania racji zarzutom (np. „Widzę, że jest Pan zaniepokojony”), wskaż kolejny krok („Sprawdzę, kto może udzielić właściwych informacji”). Nie ujawniaj informacji o zdrowiu osobom nieuprawnionym i nie obiecuj rzeczy poza rolą. Gdy rodzina prosi „nic nie mówcie zespołowi” o ważnym ryzyku (np. krztuszenie się) – ważne informacje przekazujemy zespołowi.'
+          }
+        ]
+      },
+      {
+        id: 'stres-wypalenie',
+        category: 'Stres i wypalenie',
+        badge: 'Dobrostan i zespół',
+        title: '4. Stres, reakcja stresowa, wypalenie zawodowe (WHO) i kręgi wpływu',
+        summary: 'Stres to reakcja na obciążające wymagania, a wypalenie zawodowe to zjawisko związane z przewlekłym stresem w pracy, któremu nie zaradzono – nie diagnozujemy go po jednym objawie.',
+        points: [
+          {
+            label: 'Stres, eustres, dystres i zawężenie uwagi',
+            text: 'Stres to reakcja organizmu i psychiki na wymagania oceniane jako obciążające (stresory mogą być organizacyjne, relacyjne, emocjonalne). Eustres mobilizuje do działania (np. jasne zadanie i wsparcie), dystres przeciąża (np. dyżur bez odpoczynku, sprzeczne polecenia). Pod silnym stresem występuje zawężenie uwagi – łatwiej przeoczyć inne sygnały i popełnić błąd z zaniechania.'
+          },
+          {
+            label: 'Wypalenie zawodowe według WHO (ICD-11) vs przemęczenie',
+            text: 'Wypalenie zawodowe to zjawisko zawodowe wynikające z przewlekłego stresu w pracy, któremu nie zaradzono. Obejmuje 3 wymiary: 1. wyczerpanie energii, 2. dystans psychiczny od pracy / negatywizm / cynizm, 3. spadek poczucia skuteczności zawodowej. Przemęczenie po trudnym dyżurze lub objawy zdrowotne to nie to samo co wypalenie – nie diagnozujemy pochopnie siebie ani innych.'
+          },
+          {
+            label: 'Trzy kręgi wpływu i szukanie wsparcia',
+            text: '1. Mam wpływ (własny komunikat, dopytanie, zgłoszenie ryzyka), 2. Wpływ wspólny (ustalenia w zespole, podział zadań na zmianie), 3. Poza wpływem (decyzje kadrowe/systemowe – zgłaszam przełożonemu, nie obwiniam siebie). Gdy trudności utrzymują się lub narastają: w sprawach organizacyjnych zwracamy się do przełożonego, a w zdrowotnych do specjalisty.'
+          }
+        ]
+      },
+      {
+        id: 'bhp-ppoz',
+        category: 'BHP i ppoż. (1–40)',
+        badge: 'BHP • Pytania 1–40',
+        title: '5. BHP, ochrona przeciwpożarowa, ergonomia i ekologia (pytania 1–40)',
+        summary: 'Kluczowe zagadnienia z zestawu 40 pytań BHP dla opiekuna medycznego: pomieszczenia, czynniki środowiska pracy, grupy pożarów, znaki, ergonomia i wypadki.',
+        points: [
+          {
+            label: 'Pomieszczenia i organizacja stanowiska pracy (pyt. 1–5, 30)',
+            text: 'Pomieszczenia sanitarno-higieniczne to m.in. umywalnie, łazienki/natryski, ustępy, szatnie, jadalnie, pomieszczenia do odpoczynku. Pomieszczenie stałej pracy to takie, w którym ten sam pracownik przebywa łącznie ponad 4 godziny na dobę. Teren zakładu pracy to przestrzeń zarządzana przez pracodawcę, a miejsce pracy to miejsce wykonywania obowiązków (np. sala pacjenta, gabinet). Pomieszczenie pracy musi mieć odpowiednią powierzchnię, wysokość, oświetlenie, wentylację, temperaturę i dostęp do dróg ewakuacyjnych.'
+          },
+          {
+            label: 'Czynniki środowiska pracy i zachowanie przy wypadku (pyt. 11–14, 35–40)',
+            text: 'Wyróżniamy czynniki niebezpieczne (mogące wywołać uraz), szkodliwe (mogące wywołać chorobę zawodową lub uszczerbek na zdrowiu, np. biologiczne), uciążliwe (np. wymuszona pozycja, zmęczenie) i psychofizyczne (np. stres). Przy wypadku świadek zabezpiecza miejsce, udziela pierwszej pomocy, wzywa pomoc, nie zmienia miejsca zdarzenia (chyba że ratuje życie/usuwa zagrożenie) i zgłasza przełożonemu.'
+          },
+          {
+            label: 'Ochrona przeciwpożarowa, ewakuacja i znaki (pyt. 15–21, 33–34)',
+            text: 'Podczas ewakuacji: przerwij pracę, zachowaj spokój, wyłącz urządzenia tylko gdy jest to bezpieczne, idź oznakowaną drogą ewakuacyjną, nie używaj windy, nie wracaj po rzeczy, pomóż potrzebującym i udaj się do miejsca zbiórki. Źródła zapłonu to m.in. otwarty ogień, iskry, żar, gorące powierzchnie, zwarcia elektryczne. Znaki ewakuacyjne są zielone z białym symbolem, a znaki ochrony ppoż. – czerwone z białym symbolem.'
+          },
+          {
+            label: 'Ergonomia, zmęczenie i ekologia (pyt. 22–29)',
+            text: 'Ergonomia koncepcyjna uwzględnia wymagania już na etapie projektowania, a korekcyjna polega na poprawie istniejących stanowisk i sprzętu (np. regulacja wysokości łóżka). Objawy zmęczenia to m.in. spadek koncentracji i wydajności, senność, bóle głowy/mięśni, rozdrażnienie, wolniejsze reakcje i więcej pomyłek. Ochrona środowiska i zachowania ekologiczne ograniczają zanieczyszczenia, zużycie zasobów i ilość odpadów.'
+          }
+        ],
+        table: {
+          headers: ['Grupa pożaru (pyt. 21)', 'Co się pali?', 'Wskazówka bezpieczeństwa'],
+          rows: [
+            ['Grupa A', 'Ciała stałe (np. drewno, papier, tkaniny)', 'Dobór środka gaśniczego do materiału; brak wody na urządzeniach pod napięciem'],
+            ['Grupa B', 'Ciecze palne i materiały topiące się', 'Stosować odpowiednią gaśnicę (np. pianową/proszkową/CO2)'],
+            ['Grupa C', 'Gazy palne', 'Stosować odpowiednią gaśnicę (np. proszkową/CO2)'],
+            ['Grupa D', 'Metale palne', 'Wymagają specjalistycznych proszków gaśniczych'],
+            ['Grupa F', 'Tłuszcze i oleje w urządzeniach kuchennych', 'Gaśnice przeznaczone do tłuszczów kuchennych (nie zalewać wodą)']
+          ]
+        }
+      },
+      {
+        id: 'male-systemy-nauki',
+        category: 'Rozwój i system nauki',
+        badge: 'Rozwój po ludzku',
+        title: '6. Małe systemy zamiast wielkich celów – jak uczyć się bez wypalenia',
+        summary: 'Zamiast wielkich, paraliżujących wizji i kopiowania cudzych planów lepiej budować małe, powtarzalne codzienne systemy dopasowane do własnych sił.',
+        points: [
+          {
+            label: 'Cztery zasady „Rozwoju osobistego po ludzku”',
+            text: '1. Przestań kopiować cudze plany – oceń realnie swoje siły, czas, zmiany i zasoby. 2. Mniej wielkich wizji, więcej małych systemów – np. krótka, regularna nauka zamiast wielkiego maratonu; powtarzalność działa niezależnie od chwilowego nastroju. 3. Wykorzystaj to, co już masz pod ręką – telefon, notatki i fiszki. 4. Bądź dla siebie wyrozumiały, ale bez taryfy ulgowej – gorszy dzień nie przekreśla całego planu, wracasz do małego kroku.'
+          }
+        ]
+      }
+    ];
+
+    // ==================== DANE FISZEK INTERAKTYWNYCH ====================
+    const FLASHCARDS_DATA = [
+      {
+        id: 'fc-1',
+        category: 'Proces pielęgnowania i profilaktyka',
+        front: 'Jakie są 5 etapów procesu pielęgnowania (procedury opieki)?',
+        back: '1. Ocena stanu pacjenta → 2. Rozpoznanie problemów i cel → 3. Planowanie → 4. Działanie → 5. Ocena wyników (proces działa w pętli).'
+      },
+      {
+        id: 'fc-2',
+        category: 'Proces pielęgnowania i profilaktyka',
+        front: 'Na czym polega podmiotowe traktowanie pacjenta?',
+        back: 'Na traktowaniu pacjenta jako człowieka z prawami, godnością, intymnością i własnym zdaniem – nie jako „przypadku”. Obejmuje m.in. akceptację subiektywnego odczuwania bólu.'
+      },
+      {
+        id: 'fc-3',
+        category: 'Proces pielęgnowania i profilaktyka',
+        front: 'Czym różni się profilaktyka pierwotna, wtórna i trzeciorzędowa?',
+        back: 'Pierwotna zapobiega chorobie (np. szczepienia, dieta). Wtórna wykrywa chorobę wcześnie dzięki badaniom przesiewowym / screeningowi (np. cytologia, mammografia). Trzeciorzędowa ogranicza skutki choroby i powikłania (np. rehabilitacja).'
+      },
+      {
+        id: 'fc-4',
+        category: 'Plan opieki i adaptacja',
+        front: 'Co to jest syndrom poszpitalny?',
+        back: 'Nabyta słabość po pobycie w szpitalu utrzymująca się do 7 tygodni po wypisie, zwiększająca ryzyko ponownej hospitalizacji (często z innego powodu).'
+      },
+      {
+        id: 'fc-5',
+        category: 'Plan opieki i adaptacja',
+        front: 'Jaki jest główny cel adaptacji chorego do warunków szpitalnych?',
+        back: 'Zmniejszenie stresu i lęku, zapewnienie poczucia bezpieczeństwa, ułatwienie współpracy z personelem oraz stworzenie warunków sprzyjających leczeniu i powrotowi do zdrowia.'
+      },
+      {
+        id: 'fc-6',
+        category: 'Plan opieki i adaptacja',
+        front: 'Jakie są główne zasady profilaktyki odleżyn u pacjenta leżącego?',
+        back: 'Regularna ocena stanu skóry, zmiana pozycji ciała, odciążanie miejsc narażonych na ucisk, utrzymywanie czystej i suchej skóry, stosowanie materaca przeciwodleżynowego (gdy wskazany) oraz dbanie o odżywienie i nawodnienie.'
+      },
+      {
+        id: 'fc-7',
+        category: 'Plan opieki i adaptacja',
+        front: 'Jakie elementy zawiera plan opieki nad osobą chorą i niesamodzielną?',
+        back: 'Obejmuje problemy pacjenta (m.in. lęk, deficyt higieny, ryzyko odleżyn, trudności w jedzeniu/piciu, ryzyko upadku, osamotnienie, deficyt wiedzy) – każdy z określonym celem, działaniami opiekuna i oceną efektu.'
+      },
+      {
+        id: 'fc-8',
+        category: 'Odpowiedzialność i komunikacja',
+        front: 'Jakie są 3 rodzaje odpowiedzialności opiekuna medycznego?',
+        back: '1. Odpowiedzialność za działanie (co robię i czy mieszczę się w roli/procedurach), 2. Za zaniechanie (czego nie zauważyłem, nie zgłosiłem, nie sprawdziłem), 3. Za informację (co i jak przekazuję zespołowi).'
+      },
+      {
+        id: 'fc-9',
+        category: 'Odpowiedzialność i komunikacja',
+        front: 'Jaki jest schemat dobrego przekazania informacji w zespole?',
+        back: 'FAKT (co się wydarzyło, co powiedział pacjent, co zauważono) – DZIAŁANIE (co zrobiono, zaproponowano, czy odmówił) – DALEJ (co obserwować, komu przekazano, jakie jest ryzyko). Bez etykiet typu „trudny pacjent”.'
+      },
+      {
+        id: 'fc-10',
+        category: 'Odpowiedzialność i komunikacja',
+        front: 'Co oznacza zasada: „Nie wolno pomylić «nie moje teraz» z «nie moja sprawa w ogóle»”?',
+        back: 'Gdy sprawa jest pilna, ale wykracza poza twoją rolę (np. pytanie o diagnozę lub leczenie), przekierowujesz ją do właściwej osoby – nie ignorujesz jej ani nie przejmujesz cudzych kompetencji.'
+      },
+      {
+        id: 'fc-11',
+        category: 'Stres i wypalenie',
+        front: 'Czym różni się eustres od dystresu?',
+        back: 'Eustres to pobudzenie mobilizujące i wspierające działanie. Dystres to obciążenie przekraczające możliwości poradzenia sobie w danym momencie.'
+      },
+      {
+        id: 'fc-12',
+        category: 'Stres i wypalenie',
+        front: 'Jakie są 3 wymiary wypalenia zawodowego według WHO (ICD-11)?',
+        back: '1. Wyczerpanie energii, 2. Dystans psychiczny od pracy / negatywizm / cynizm, 3. Spadek poczucia skuteczności zawodowej. Wypalenia nie diagnozujemy po jednym objawie.'
+      },
+      {
+        id: 'fc-13',
+        category: 'Stres i wypalenie',
+        front: 'Jakie są 3 kręgi wpływu opiekuna w sytuacjach obciążających?',
+        back: '1. Mam wpływ (własny komunikat, dopytanie, zgłoszenie ryzyka), 2. Wpływ wspólny (ustalenia i podział zadań w zespole), 3. Poza moim wpływem (decyzje kadrowe/systemowe – zgłaszam przełożonemu, nie obwiniam siebie).'
+      },
+      {
+        id: 'fc-14',
+        category: 'BHP i ppoż. (1–40)',
+        front: 'Kiedy pomieszczenie uznaje się za pomieszczenie stałej pracy (BHP)?',
+        back: 'Gdy łączny czas przebywania tego samego pracownika w tym pomieszczeniu w ciągu doby przekracza 4 godziny.'
+      },
+      {
+        id: 'fc-15',
+        category: 'BHP i ppoż. (1–40)',
+        front: 'Jakie barwy mają znaki ewakuacyjne, a jakie znaki ochrony przeciwpożarowej?',
+        back: 'Znaki ewakuacyjne są zielone z białymi symbolami (droga, wyjście, miejsce zbiórki). Znaki ochrony przeciwpożarowej są czerwone z białymi symbolami (gaśnica, hydrant, alarm).'
+      },
+      {
+        id: 'fc-16',
+        category: 'BHP i ppoż. (1–40)',
+        front: 'Co oznaczają grupy pożarów A, B, C, D oraz F?',
+        back: 'A – ciała stałe (np. drewno, papier, tkaniny), B – ciecze palne i materiały topiące się, C – gazy palne, D – metale, F – tłuszcze i oleje w urządzeniach kuchennych.'
+      },
+      {
+        id: 'fc-17',
+        category: 'BHP i ppoż. (1–40)',
+        front: 'Czym różni się ergonomia koncepcyjna od korekcyjnej?',
+        back: 'Ergonomia koncepcyjna jest uwzględniana już na etapie projektowania, a korekcyjna polega na ulepszaniu istniejących stanowisk i sprzętu (np. regulacja wysokości łóżka).'
+      }
+    ];
+
+    // ==================== DANE ŚCIĄGAWKI PRZED EGZAMINEM ====================
+    const CHEATSHEET_DATA = {
+      essentials: [
+        { title: '5 etapów opieki', body: 'Ocena → Rozpoznanie i cel → Plan → Działanie → Ocena wyników (w pętli).' },
+        { title: '3 poziomy profilaktyki', body: 'Pierwotna (zapobieganie) → Wtórna (screening / wczesne wykrywanie) → Trzeciorzędowa (rehabilitacja i ograniczanie powikłań).' },
+        { title: 'Syndrom poszpitalny', body: 'Osłabienie po pobycie w szpitalu utrzymujące się do 7 tygodni po wypisie; rośnie ryzyko ponownego przyjęcia.' },
+        { title: 'Bezpieczeństwo > pośpiech', body: 'Priorytet wyznacza ryzyko dla pacjenta i ciągłość opieki, a nie to, co najgłośniejsze.' },
+        { title: 'Podmiotowość i godność', body: 'Pacjent to człowiek, nie „przypadek”; szanujemy intymność, godność i subiektywne odczucia (np. ból).' },
+        { title: 'Granice kompetencji', body: 'Opiekun obserwuje, wspiera, pielęgnuje w zakresie roli i zgłasza; nie diagnozuje i nie informuje o leczeniu poza kompetencjami.' }
+      ],
+      schemas: [
+        {
+          title: 'Przekazanie informacji: FAKT – DZIAŁANIE – DALEJ',
+          steps: 'FAKT: co się stało / co zauważono / co powiedział pacjent (bez ocen). DZIAŁANIE: co zrobiono lub zaproponowano. DALEJ: co obserwować, komu przekazano, jakie ryzyko.'
+        },
+        {
+          title: 'Reakcja na sytuację / ryzyko',
+          steps: 'Fakt → możliwy skutek → bezpieczny krok → informacja dla zespołu.'
+        },
+        {
+          title: 'Prośba o pomoc w zespole',
+          steps: 'Fakt + ryzyko + potrzeba + adresat (np. wskazanie dwóch pilnych zadań i prośba o przejęcie jednego – bez oskarżania).'
+        },
+        {
+          title: 'Wypalenie zawodowe wg WHO (3 wymiary)',
+          steps: '1. Wyczerpanie energii · 2. Dystans psychiczny / negatywizm / cynizm · 3. Spadek poczucia skuteczności zawodowej.'
+        }
+      ],
+      pitfalls: [
+        'Stawianie etykiet zamiast faktów (np. „trudny pacjent”, „roszczeniowa rodzina”) zamiast opisu zachowania i działania.',
+        'Ukrywanie pomyłek, opóźnień lub niezgłaszanie pogorszenia stanu pacjenta (odpowiedzialność za zaniechanie).',
+        'Mylenie „nie moje teraz” z „nie moja sprawa w ogóle” – sprawę poza kompetencjami przekierowujemy do właściwej osoby.',
+        'Diagnozowanie wypalenia zawodowego po jednym trudnym dyżurze lub jednym objawie.',
+        'Ujawnianie informacji o stanie zdrowia osobom nieuprawnionym lub obiecywanie rzeczy poza zakresem obowiązków.',
+        'Poleganie wyłącznie na słomianym zrywie motywacji zamiast na małym, powtarzalnym systemie.'
+      ],
+      bhpQuick: [
+        { title: 'Pomieszczenie stałej pracy', text: 'Łączny czas przebywania tego samego pracownika w ciągu doby przekracza 4 godziny.' },
+        { title: 'Znaki ewakuacyjne', text: 'Zielone z białymi symbolami (droga, wyjście, miejsce zbiórki).' },
+        { title: 'Znaki ochrony ppoż.', text: 'Czerwone z białymi symbolami (gaśnica, hydrant, sprzęt gaśniczy/alarmowy).' },
+        { title: 'Grupy pożarów A–F', text: 'A – ciała stałe, B – ciecze palne, C – gazy, D – metale, F – tłuszcze/oleje kuchenne.' },
+        { title: 'Ergonomia koncepcyjna vs korekcyjna', text: 'Koncepcyjna = przy projektowaniu; korekcyjna = poprawa istniejącego stanowiska.' },
+        { title: 'Wypadek przy pracy', text: 'Zabezpieczyć, udzielić pierwszej pomocy, wezwać pomoc, nie zmieniać miejsca (chyba że ratunek), zgłosić przełożonemu.' }
+      ]
+    };
+
+    // ==================== STAN APLIKACJI ====================
+    const STORAGE_KEY = 'opiekun_medyczny_jasna_v1';
+
+    let appState = {
+      activeTab: 'notes',
+      selectedNoteCategory: 'Wszystkie',
+      selectedCardCategory: 'Wszystkie',
+      reviewOnly: false,
+      searchQuery: '',
+      cardMastery: {}, // { [cardId]: 'known' | 'repeat' }
+      currentCardIndex: 0,
+      isCardFlipped: false,
+      cardOrder: FLASHCARDS_DATA.map((c) => c.id)
+    };
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            cardMastery: parsed.cardMastery && typeof parsed.cardMastery === 'object' ? parsed.cardMastery : {},
+            cardOrder: Array.isArray(parsed.cardOrder) && parsed.cardOrder.length > 0
+              ? parsed.cardOrder
+              : FLASHCARDS_DATA.map((c) => c.id)
+          };
+        }
+      } catch (err) {
+        console.warn('Nie udało się odczytać stanu z localStorage:', err);
+      }
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('Nie udało się zapisać stanu w localStorage:', err);
+      }
+    }
+
+    // ==================== WYSZUKIWANIE I PODŚWIETLANIE ====================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const trimmed = query.trim();
+      if (!trimmed) return safe;
+      const regex = new RegExp(`(${escapeRegex(escapeHtml(trimmed))})`, 'gi');
+      return safe.replace(regex, '<mark class="search-hit">$1</mark>');
+    }
+
+    function matchesQuery(text, query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return true;
+      return String(text).toLowerCase().includes(q);
+    }
+
+    function getMatchingNotes() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      return NOTES_SECTIONS.filter((sec) => {
+        const catMatch = appState.selectedNoteCategory === 'Wszystkie' || sec.category === appState.selectedNoteCategory;
+        if (!catMatch) return false;
+        if (!q) return true;
+
+        const haystack = [
+          sec.title,
+          sec.category,
+          sec.badge,
+          sec.summary,
+          ...sec.points.flatMap((p) => [p.label, p.text]),
+          ...(sec.table ? [...sec.table.headers, ...sec.table.rows.flat()] : [])
+        ].join(' ').toLowerCase();
+
+        return haystack.includes(q);
+      });
+    }
+
+    function getOrderedCards() {
+      const map = new Map(FLASHCARDS_DATA.map((c) => [c.id, c]));
+      const ordered = [];
+      appState.cardOrder.forEach((id) => {
+        if (map.has(id)) {
+          ordered.push(map.get(id));
+          map.delete(id);
+        }
+      });
+      map.forEach((c) => ordered.push(c));
+      return ordered;
+    }
+
+    function getFilteredFlashcards() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      return getOrderedCards().filter((card) => {
+        const catMatch = appState.selectedCardCategory === 'Wszystkie' || card.category === appState.selectedCardCategory;
+        if (!catMatch) return false;
+
+        const status = appState.cardMastery[card.id];
+        if (appState.reviewOnly && status === 'known') return false;
+
+        if (!q) return true;
+        return `${card.category} ${card.front} ${card.back}`.toLowerCase().includes(q);
+      });
+    }
+
+    function countCheatsheetMatches(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return 0;
+      let count = 0;
+      CHEATSHEET_DATA.essentials.forEach((item) => {
+        if (`${item.title} ${item.body}`.toLowerCase().includes(q)) count++;
+      });
+      CHEATSHEET_DATA.schemas.forEach((item) => {
+        if (`${item.title} ${item.steps}`.toLowerCase().includes(q)) count++;
+      });
+      CHEATSHEET_DATA.pitfalls.forEach((txt) => {
+        if (txt.toLowerCase().includes(q)) count++;
+      });
+      CHEATSHEET_DATA.bhpQuick.forEach((item) => {
+        if (`${item.title} ${item.text}`.toLowerCase().includes(q)) count++;
+      });
+      return count;
+    }
+
+    function updateSearchBanner() {
+      const q = appState.searchQuery.trim();
+      const banner = document.getElementById('searchBanner');
+      if (!q) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const notesCount = NOTES_SECTIONS.filter((sec) => {
+        const haystack = [
+          sec.title, sec.category, sec.summary,
+          ...sec.points.flatMap((p) => [p.label, p.text]),
+          ...(sec.table ? [...sec.table.headers, ...sec.table.rows.flat()] : [])
+        ].join(' ').toLowerCase();
+        return haystack.includes(q.toLowerCase());
+      }).length;
+
+      const cardsCount = FLASHCARDS_DATA.filter((c) =>
+        `${c.category} ${c.front} ${c.back}`.toLowerCase().includes(q.toLowerCase())
+      ).length;
+
+      const cheatCount = countCheatsheetMatches(q);
+
+      banner.classList.remove('hidden');
+      document.getElementById('searchQueryLabel').textContent = `„${q}”`;
+      document.getElementById('matchNotesCount').textContent = notesCount;
+      document.getElementById('matchCardsCount').textContent = cardsCount;
+      document.getElementById('matchCheatCount').textContent = cheatCount;
+      document.getElementById('searchCountsLabel').textContent =
+        `(łącznie dopasowań: ${notesCount + cardsCount + cheatCount})`;
+    }
+
+    // ==================== PRZEŁĄCZANIE ZAKŁADEK ====================
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      saveAppState();
+
+      document.querySelectorAll('.tab-view').forEach((view) => {
+        view.classList.toggle('hidden', view.id !== `view-${tabName}`);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tabBtn === tabName;
+        if (isActive) {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition border border-teal-700 bg-teal-700 text-white shadow-2xs cursor-pointer';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 cursor-pointer';
+        }
+      });
+
+      renderAll();
+    }
+
+    // ==================== RENDEROWANIE NOTATEK ====================
+    function renderCategoryFilters() {
+      const categories = ['Wszystkie', ...new Set(NOTES_SECTIONS.map((s) => s.category))];
+      const bar = document.getElementById('categoryFilterBar');
+      bar.innerHTML = categories.map((cat) => {
+        const active = appState.selectedNoteCategory === cat;
+        const cls = active
+          ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-teal-700 text-white border border-teal-700 cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer';
+        return `<button type="button" onclick="selectNoteCategory('${escapeHtml(cat)}')" class="${cls}">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectNoteCategory(cat) {
+      appState.selectedNoteCategory = cat;
+      saveAppState();
+      renderCategoryFilters();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const q = appState.searchQuery;
+      const matches = getMatchingNotes();
+      const container = document.getElementById('notesSectionsContainer');
+      const empty = document.getElementById('notesEmptyState');
+
+      if (matches.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      container.innerHTML = matches.map((sec) => {
+        const pointsHtml = sec.points.map((pt) => `
+          <div class="bg-white border border-slate-200/90 rounded-xl p-4">
+            <h4 class="text-sm font-bold text-slate-900 mb-1">${highlightText(pt.label, q)}</h4>
+            <p class="text-sm text-slate-700 leading-relaxed">${highlightText(pt.text, q)}</p>
+          </div>
+        `).join('');
+
+        let tableHtml = '';
+        if (sec.table) {
+          const ths = sec.table.headers.map((h) => `
+            <th scope="col" class="px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-100 border-b border-slate-200">
+              ${highlightText(h, q)}
+            </th>
+          `).join('');
+
+          const trs = sec.table.rows.map((row) => `
+            <tr class="odd:bg-white even:bg-slate-50/70">
+              ${row.map((cell, idx) => `
+                <td class="px-3.5 py-2.5 text-xs sm:text-sm ${idx === 0 ? 'font-semibold text-slate-900' : 'text-slate-700'} border-b border-slate-200/70 align-top">
+                  ${highlightText(cell, q)}
+                </td>
+              `).join('')}
+            </tr>
+          `).join('');
+
+          tableHtml = `
+            <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="min-w-full border-collapse">
+                <thead><tr>${ths}</tr></thead>
+                <tbody>${trs}</tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                ${highlightText(sec.category, q)}
+              </span>
+              <span class="text-xs font-bold text-teal-800">
+                ${highlightText(sec.badge, q)}
+              </span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-2">
+              ${highlightText(sec.title, q)}
+            </h3>
+            <p class="text-sm text-slate-700 leading-relaxed mb-4">
+              ${highlightText(sec.summary, q)}
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${pointsHtml}
+            </div>
+            ${tableHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== RENDEROWANIE FISZEK ====================
+    function renderFlashcardCategories() {
+      const categories = ['Wszystkie', ...new Set(FLASHCARDS_DATA.map((c) => c.category))];
+      const bar = document.getElementById('flashcardCategoryBar');
+      bar.innerHTML = categories.map((cat) => {
+        const active = appState.selectedCardCategory === cat;
+        const cls = active
+          ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-teal-700 text-white border border-teal-700 cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer';
+        return `<button type="button" onclick="selectCardCategory('${escapeHtml(cat)}')" class="${cls}">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectCardCategory(cat) {
+      appState.selectedCardCategory = cat;
+      appState.currentCardIndex = 0;
+      appState.isCardFlipped = false;
+      saveAppState();
+      renderFlashcardCategories();
+      renderFlashcardsView();
+    }
+
+    function updateMasteryProgress() {
+      const total = FLASHCARDS_DATA.length;
+      const knownCount = FLASHCARDS_DATA.filter((c) => appState.cardMastery[c.id] === 'known').length;
+      const pct = total > 0 ? Math.round((knownCount / total) * 100) : 0;
+
+      document.getElementById('flashcardProgressText').textContent = `Umiem ${knownCount} z ${total}`;
+      document.getElementById('flashcardProgressPct').textContent = `${pct}%`;
+      document.getElementById('flashcardProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderFlashcardsView() {
+      updateMasteryProgress();
+
+      const reviewBtn = document.getElementById('toggleReviewOnlyBtn');
+      if (appState.reviewOnly) {
+        reviewBtn.textContent = 'Tylko do powtórki: WŁ.';
+        reviewBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border border-blue-700 bg-blue-700 text-white transition cursor-pointer';
+      } else {
+        reviewBtn.textContent = 'Tylko do powtórki: WYŁ.';
+        reviewBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition cursor-pointer';
+      }
+
+      const filtered = getFilteredFlashcards();
+      const stage = document.getElementById('flashcardStage');
+      const empty = document.getElementById('flashcardsEmptyState');
+
+      if (filtered.length === 0) {
+        stage.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      stage.classList.remove('hidden');
+
+      if (appState.currentCardIndex >= filtered.length) {
+        appState.currentCardIndex = 0;
+      }
+      if (appState.currentCardIndex < 0) {
+        appState.currentCardIndex = filtered.length - 1;
+      }
+
+      const card = filtered[appState.currentCardIndex];
+      const q = appState.searchQuery;
+
+      document.getElementById('cardIndexCounter').textContent = `Karta ${appState.currentCardIndex + 1} z ${filtered.length}`;
+      document.getElementById('cardFrontCategory').innerHTML = highlightText(card.category, q);
+      document.getElementById('cardBackCategory').innerHTML = `Odpowiedź · ${highlightText(card.category, q)}`;
+      document.getElementById('cardFrontText').innerHTML = highlightText(card.front, q);
+      document.getElementById('cardBackText').innerHTML = highlightText(card.back, q);
+
+      const status = appState.cardMastery[card.id];
+      const badge = document.getElementById('cardStatusBadge');
+      if (status === 'known') {
+        badge.textContent = 'Status: Umiem';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200';
+      } else if (status === 'repeat') {
+        badge.textContent = 'Status: Do powtórki';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200';
+      } else {
+        badge.textContent = 'Status: Nieoceniona';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+      }
+
+      const inner = document.getElementById('flashcardInner');
+      inner.classList.toggle('is-flipped', appState.isCardFlipped);
+    }
+
+    function flipCurrentCard(forceState) {
+      if (typeof forceState === 'boolean') {
+        appState.isCardFlipped = forceState;
+      } else {
+        appState.isCardFlipped = !appState.isCardFlipped;
+      }
+      document.getElementById('flashcardInner').classList.toggle('is-flipped', appState.isCardFlipped);
+      saveAppState();
+    }
+
+    function navigateCard(delta) {
+      const filtered = getFilteredFlashcards();
+      if (filtered.length === 0) return;
+      appState.currentCardIndex = (appState.currentCardIndex + delta + filtered.length) % filtered.length;
+      appState.isCardFlipped = false;
+      saveAppState();
+      renderFlashcardsView();
+    }
+
+    function rateCurrentCard(masteryValue) {
+      const filtered = getFilteredFlashcards();
+      if (filtered.length === 0) return;
+      const card = filtered[appState.currentCardIndex];
+      appState.cardMastery[card.id] = masteryValue;
+      appState.isCardFlipped = false;
+
+      // Jeśli włączony jest tryb „Tylko do powtórki” i oznaczono „Umiem”, lista automatycznie się zawęzi
+      const nextFiltered = getFilteredFlashcards();
+      if (appState.currentCardIndex >= nextFiltered.length) {
+        appState.currentCardIndex = 0;
+      }
+      saveAppState();
+      renderFlashcardsView();
+    }
+
+    function shuffleCards() {
+      const ids = [...appState.cardOrder];
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      appState.cardOrder = ids;
+      appState.currentCardIndex = 0;
+      appState.isCardFlipped = false;
+      saveAppState();
+      renderFlashcardsView();
+    }
+
+    function resetCardsMastery() {
+      appState.cardMastery = {};
+      appState.currentCardIndex = 0;
+      appState.isCardFlipped = false;
+      saveAppState();
+      renderFlashcardsView();
+    }
+
+    // ==================== RENDEROWANIE ŚCIĄGAWKI PRZED EGZAMINEM ====================
+    function renderCheatsheet() {
+      const q = appState.searchQuery;
+
+      document.getElementById('examEssentialsGrid').innerHTML = CHEATSHEET_DATA.essentials.map((item) => `
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+          <h4 class="text-sm font-bold text-teal-900 mb-1">${highlightText(item.title, q)}</h4>
+          <p class="text-sm text-slate-700 leading-relaxed">${highlightText(item.body, q)}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('examSchemasGrid').innerHTML = CHEATSHEET_DATA.schemas.map((item) => `
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+          <h4 class="text-sm font-bold text-blue-900 mb-1.5">${highlightText(item.title, q)}</h4>
+          <p class="text-sm text-slate-700 leading-relaxed">${highlightText(item.steps, q)}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('examPitfallsList').innerHTML = CHEATSHEET_DATA.pitfalls.map((txt) => `
+        <li class="flex items-start gap-2.5 bg-white border border-slate-200 rounded-xl p-3.5">
+          <span class="mt-1 w-2 h-2 rounded-full bg-amber-600 shrink-0" aria-hidden="true"></span>
+          <span class="leading-relaxed">${highlightText(txt, q)}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('examBhpQuickGrid').innerHTML = CHEATSHEET_DATA.bhpQuick.map((item) => `
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+          <h4 class="text-sm font-bold text-slate-900 mb-1">${highlightText(item.title, q)}</h4>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${highlightText(item.text, q)}</p>
+        </div>
+      `).join('');
+    }
+
+    // ==================== GŁÓWNY RENDER I ZDARZENIA ====================
+    function renderAll() {
+      updateSearchBanner();
+      renderNotes();
+      renderFlashcardsView();
+      renderCheatsheet();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tabBtn));
+      });
+
+      const searchInput = document.getElementById('globalSearchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.value = appState.searchQuery;
+      clearSearchBtn.classList.toggle('hidden', !appState.searchQuery.trim());
+
+      searchInput.addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value;
+        appState.currentCardIndex = 0;
+        clearSearchBtn.classList.toggle('hidden', !appState.searchQuery.trim());
+        saveAppState();
+        renderAll();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        appState.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        appState.currentCardIndex = 0;
+        saveAppState();
+        renderAll();
+      });
+
+      document.getElementById('resetNotesFilterBtn').addEventListener('click', () => {
+        appState.selectedNoteCategory = 'Wszystkie';
+        appState.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        saveAppState();
+        renderCategoryFilters();
+        renderAll();
+      });
+
+      const cardInner = document.getElementById('flashcardInner');
+      cardInner.addEventListener('click', () => flipCurrentCard());
+      cardInner.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          flipCurrentCard();
+        }
+      });
+
+      document.getElementById('flipCardBtn').addEventListener('click', () => flipCurrentCard());
+      document.getElementById('prevCardBtn').addEventListener('click', () => navigateCard(-1));
+      document.getElementById('nextCardBtn').addEventListener('click', () => navigateCard(1));
+      document.getElementById('markRepeatBtn').addEventListener('click', () => rateCurrentCard('repeat'));
+      document.getElementById('markKnownBtn').addEventListener('click', () => rateCurrentCard('known'));
+
+      document.getElementById('toggleReviewOnlyBtn').addEventListener('click', () => {
+        appState.reviewOnly = !appState.reviewOnly;
+        appState.currentCardIndex = 0;
+        appState.isCardFlipped = false;
+        saveAppState();
+        renderFlashcardsView();
+      });
+
+      document.getElementById('shuffleCardsBtn').addEventListener('click', shuffleCards);
+      document.getElementById('resetMasteryBtn').addEventListener('click', resetCardsMastery);
+
+      document.getElementById('showAllCardsBtn').addEventListener('click', () => {
+        appState.reviewOnly = false;
+        appState.selectedCardCategory = 'Wszystkie';
+        appState.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        appState.currentCardIndex = 0;
+        saveAppState();
+        renderFlashcardCategories();
+        renderAll();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (appState.activeTab !== 'flashcards') return;
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipCurrentCard();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          navigateCard(-1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          navigateCard(1);
+        } else if (e.key === '1') {
+          rateCurrentCard('repeat');
+        } else if (e.key === '2') {
+          rateCurrentCard('known');
+        }
+      });
+    }
+
+    // Inicjalizacja aplikacji
+    loadAppState();
+    renderCategoryFilters();
+    renderFlashcardCategories();
+    bindEvents();
+    switchTab(appState.activeTab || 'notes');
+  </script>
+</body>
+</html>
