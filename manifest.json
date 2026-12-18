@@ -2,14 +2,14 @@
   "id": "/Opiekun-med-14/",
   "name": "Opiekun Medyczny MED.14",
   "short_name": "MED.14",
-  "description": "Aplikacja do nauki kwalifikacji MED.14: normy, procedury, egzamin, scenariusze, fiszki i skale.",
+  "description": "Kompleksowa aplikacja edukacyjna dla słuchaczy kierunku Opiekun Medyczny.",
   "start_url": "/Opiekun-med-14/",
   "scope": "/Opiekun-med-14/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f4f7f8",
   "theme_color": "#0f766e",
-     "icons": [
+  "icons": [
     {
       "src": "./123.png",
       "sizes": "192x192",
@@ -17,7 +17,6 @@
       "purpose": "any maskable"
     },
     {
-          {
       "src": "./123.png",
       "sizes": "512x512",
       "type": "image/png",
