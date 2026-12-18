@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
+    <meta name="description" content="Kompleksowa aplikacja edukacyjna dla słuchaczy kierunku Opiekun Medyczny." />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./123.png" />
+  <link rel="apple-touch-icon" href="./123.png" />
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Opiekun medyczny – Notatki, Fiszki i Ściągawka przed egzaminem</title>
@@ -1373,4 +1379,14 @@
     switchTab(appState.activeTab || 'notes');
   </script>
 </body>
+    <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('Service Worker zarejestrowany'))
+          .catch(err => console.log('Błąd Service Workera:', err));
+      });
+    }
+  </script>
+
 </html>
